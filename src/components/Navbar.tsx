@@ -58,7 +58,12 @@ export default function Navbar() {
 
   const handleSignOut = async () => {
     setProfileDropdownOpen(false);
-    await logoutUser();
+    setMobileMenuOpen(false);
+    try {
+      await logoutUser();
+    } catch (error) {
+      console.error("Sign out error:", error);
+    }
   };
 
   return (

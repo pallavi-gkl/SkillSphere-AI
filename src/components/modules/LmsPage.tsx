@@ -109,7 +109,7 @@ export default function LmsPage() {
   const activeSyllabus = courseSyllabus[activeCourse.id] || [];
 
   // Track which lessons have been checked completed by current user
-  const [completedLessons, setCompletedLessons] = useState<{ [key: string]: boolean }>({});
+  const [completedLessons, setCompletedLessons] = useState<{ [key: string | number]: boolean }>({});
 
   useEffect(() => {
     if (currentUser) {

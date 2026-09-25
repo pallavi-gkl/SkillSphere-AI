@@ -74,6 +74,11 @@ export const auth = {
       return freshUser || activeUser;
     }
     return null;
+  },
+
+  // Sign out
+  signOut: async (): Promise<void> => {
+    return signOut();
   }
 };
 

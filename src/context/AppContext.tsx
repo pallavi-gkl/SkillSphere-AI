@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useRef } from "react";
-import { auth as firebaseAuth, db, FirebaseUser } from "../lib/firebase";
+import { auth as firebaseAuth, signOut as firebaseSignOut, db, FirebaseUser } from "../lib/firebase";
 
 // Kanban Task Interface
 export interface KanbanTask {
@@ -262,9 +262,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   // When a user logs in: auto-start attendance if not already started today
   useEffect(() => {
-    if (currentUser && !autoAttendanceStarted.current) {
-      autoAttendanceStarted.current = true;
-      handleAutoLoginAttendance();
+    if (currentUser) {
+      loadUserData(currentUser);
+      if (!autoAttendanceStarted.current) {
+        autoAttendanceStarted.current = true;
+        handleAutoLoginAttendance();
+      }
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser]);
@@ -669,19 +672,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const logoutUser = async () => {
-    // Clock out if still clocked in
-    if (isClockedIn) {
-      toggleClockIn();
+    try {
+      // Clock out if still clocked in
+      if (isClockedIn) {
+        toggleClockIn();
+      }
+      await firebaseSignOut();
+      setCurrentUser(null);
+      setXp(0);
+      setLevel(1);
+      setStreak(1);
+      setActiveModule("home");
+      autoAttendanceStarted.current = false;
+      setEnrolledCourseIds([]);
+      setCourses(ALL_COURSES);
+      setTasks([]);
+      setRegisteredEvents([]);
+      setAtsResults(null);
+      setQuizCompleted(false);
+      setSavedNotes("");
+    } catch (error) {
+      console.error("Error signing out:", error);
     }
-    await firebaseAuth.signOut();
-    setCurrentUser(null);
-    setXp(0);
-    setLevel(1);
-    setStreak(1);
-    setActiveModule("home");
-    autoAttendanceStarted.current = false;
-    setEnrolledCourseIds([]);
-    setCourses(ALL_COURSES);
   };
 
   return (
